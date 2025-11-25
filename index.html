@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Examen Parcial II - Programación I</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-touch-callout: none;
+            user-select: none;
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            pointer-events: auto;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Watermark de fondo */
+        body::before {
+            content: attr(data-student);
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) rotate(-45deg);
+            font-size: 80px;
+            font-weight: bold;
+            color: rgba(0, 0, 0, 0.05);
+            pointer-events: none;
+            z-index: 0;
+            white-space: nowrap;
+            text-transform: uppercase;
+            letter-spacing: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 900px;
+            width: 100%;
+            padding: 40px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .formulario-seccion {
+            display: none;
+        }
+
+        .formulario-seccion.activo {
+            display: block;
+        }
+
+        .examen-seccion {
+            display: none;
+        }
+
+        .examen-seccion.activo {
+            display: block;
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 28px;
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+        }
+
+        .subtitulo {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 14px;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+
+        .formulario-grupo {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 600;
+            font-size: 14px;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+            user-select: text;
+            -webkit-user-select: text;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .botones {
+            display: flex;
+            gap: 10px;
+            margin-top: 30px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+
+        .btn-buscar {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-buscar:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-volver {
+            background: #f0f0f0;
+            color: #333;
+        }
+
+        .btn-volver:hover {
+            background: #e0e0e0;
+        }
+
+        .btn-imprimir {
+            background: #48bb78;
+            color: white;
+        }
+
+        .btn-imprimir:hover {
+            background: #38a169;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(72, 187, 120, 0.4);
+        }
+
+        .error {
+            background: #fed7d7;
+            color: #c53030;
+            padding: 12px;
+            border-radius: 6px;
+            margin-top: 15px;
+            border-left: 4px solid #c53030;
+        }
+
+        .examen-contenido {
+            font-size: 13px;
+            line-height: 1.6;
+            color: #333;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            font-family: 'Courier New', monospace;
+            background: #f9f9f9;
+            padding: 20px;
+            border-radius: 6px;
+            max-height: 600px;
+            overflow-y: auto;
+            -webkit-user-select: none;
+            user-select: none;
+            position: relative;
+        }
+
+        .estudiante-info {
+            background: #f0f7ff;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            border-left: 4px solid #667eea;
+        }
+
+        .estudiante-info p {
+            margin: 5px 0;
+            font-size: 14px;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+
+        /* Overlay de protección contra capturas */
+        .proteccion-captura {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+            background: linear-gradient(45deg, 
+                transparent 25%, 
+                rgba(255, 0, 0, 0.02) 25%, 
+                rgba(255, 0, 0, 0.02) 50%, 
+                transparent 50%, 
+                transparent 75%, 
+                rgba(255, 0, 0, 0.02) 75%);
+            background-size: 50px 50px;
+        }
+
+        @media print {
+            body {
+                background: white;
+            }
+            .container {
+                box-shadow: none;
+                padding: 20px;
+            }
+            .botones {
+                display: none;
+            }
+            .examen-contenido {
+                max-height: none;
+                overflow: visible;
+                background: white;
+            }
+            body::before {
+                display: none;
+            }
+        }
+
+        @supports (mask-image: linear-gradient(45deg, black 25%, transparent 25%)) {
+            body {
+                mask-image: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="proteccion-captura"></div>
+
+    <div class="container">
+        <!-- SECCIÓN FORMULARIO -->
+        <div class="formulario-seccion activo">
+            <h1>Universidad Politécnica Internacional</h1>
+            <p class="subtitulo">Ing. Jeffry Carballo Vargas, Mag.</p>
+            <p class="subtitulo">Ingrese su número de identificación para obtener su examen personalizado</p>
+            
+            <div class="formulario-grupo">
+                <label for="cedula">Número de Identificación:</label>
+                <input type="text" id="cedula" placeholder="Ej: 123456789" autofocus>
+            </div>
+
+            <div id="error-mensaje"></div>
+
+            <div class="botones">
+                <button class="btn-buscar" onclick="buscarExamen()">Obtener Examen</button>
+            </div>
+        </div>
+
+        <!-- SECCIÓN EXAMEN -->
+        <div class="examen-seccion">
+            <div class="estudiante-info">
+                <p><strong>Estudiante:</strong> <span id="nombre-estudiante"></span></p>
+                <p><strong>Cédula:</strong> <span id="cedula-estudiante"></span></p>
+            </div>
+
+            <div class="examen-contenido" id="contenido-examen"></div>
+
+            <div class="botones">
+                <button class="btn-volver" onclick="volverAlInicio()">Volver</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let cedulaActual = '';
+        let nombreActual = '';
+
+        // <CHANGE> Protección mejorada contra capturas de pantalla
+        // Bloquear PrintScreen y combinaciones de captura
+        document.addEventListener('keydown', function(e) {
+            // PrintScreen
+            if (e.key === 'PrintScreen' || e.keyCode === 44) {
+                e.preventDefault();
+                e.stopPropagation();
+                mostrarAlertaSeguridad('⚠️ Las capturas de pantalla están deshabilitadas');
+                return false;
+            }
+            
+            // Ctrl+Print (Windows)
+            if ((e.ctrlKey || e.metaKey) && (e.key === 'PrintScreen' || e.keyCode === 44)) {
+                e.preventDefault();
+                e.stopPropagation();
+                mostrarAlertaSeguridad('⚠️ Las capturas de pantalla están deshabilitadas');
+                return false;
+            }
+
+            // Shift+Print (algunos navegadores)
+            if (e.shiftKey && (e.key === 'PrintScreen' || e.keyCode === 44)) {
+                e.preventDefault();
+                e.stopPropagation();
+                mostrarAlertaSeguridad('⚠️ Las capturas de pantalla están deshabilitadas');
+                return false;
+            }
+        });
+
+        // Prevenir menú contextual (clic derecho)
+        document.addEventListener('contextmenu', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            return false;
+        }, true);
+
+        // Prevenir atajos de teclado peligrosos
+        document.addEventListener('keydown', function(e) {
+            // Ctrl+C - Copiar
+            if ((e.ctrlKey || e.metaKey) && e.key === 'c') {
+                e.preventDefault();
+                return false;
+            }
+            // Ctrl+X - Cortar
+            if ((e.ctrlKey || e.metaKey) && e.key === 'x') {
+                e.preventDefault();
+                return false;
+            }
+            // Ctrl+V - Pegar
+            if ((e.ctrlKey || e.metaKey) && e.key === 'v') {
+                e.preventDefault();
+                return false;
+            }
+            // Ctrl+S - Guardar
+            if ((e.ctrlKey || e.metaKey) && e.key === 's') {
+                e.preventDefault();
+                return false;
+            }
+            // Ctrl+P - Imprimir
+            if ((e.ctrlKey || e.metaKey) && e.key === 'p') {
+                e.preventDefault();
+                return false;
+            }
+            // F12 - Herramientas de desarrollador
+            if (e.key === 'F12') {
+                e.preventDefault();
+                return false;
+            }
+            // Ctrl+Shift+I - Inspector
+            if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key === 'i') {
+                e.preventDefault();
+                return false;
+            }
+            // Ctrl+Shift+C - Selector de elementos
+            if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key === 'c') {
+                e.preventDefault();
+                return false;
+            }
+            // Ctrl+Shift+J - Consola
+            if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key === 'j') {
+                e.preventDefault();
+                return false;
+            }
+            // Ctrl+Shift+K - Consola (Firefox)
+            if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key === 'k') {
+                e.preventDefault();
+                return false;
+            }
+            // Cmd+Option+I (Mac - Inspector)
+            if (e.metaKey && e.altKey && e.key === 'i') {
+                e.preventDefault();
+                return false;
+            }
+            // Cmd+Option+U (Mac - View Source)
+            if (e.metaKey && e.altKey && e.key === 'u') {
+                e.preventDefault();
+                return false;
+            }
+        }, true);
+
+        // <CHANGE> Prevenir selección de texto en elementos protegidos
+        document.addEventListener('selectstart', function(e) {
+            if (e.target.closest('.examen-contenido, .estudiante-info, h1, .subtitulo')) {
+                e.preventDefault();
+                return false;
+            }
+        }, true);
+
+        // Prevenir arrastrar y soltar
+        document.addEventListener('dragstart', function(e) {
+            e.preventDefault();
+            return false;
+        }, true);
+
+        // Prevenir copy
+        document.addEventListener('copy', function(e) {
+            e.preventDefault();
+            return false;
+        }, true);
+
+        // Prevenir cut
+        document.addEventListener('cut', function(e) {
+            e.preventDefault();
+            return false;
+        }, true);
+
+        // <CHANGE> Detectar herramientas de desarrollador
+        let devtoolsOpen = false;
+        setInterval(function() {
+            let threshold = 160;
+            if (window.outerWidth - window.innerWidth > threshold || 
+                window.outerHeight - window.innerHeight > threshold) {
+                if (!devtoolsOpen) {
+                    devtoolsOpen = true;
+                    console.clear();
+                    mostrarAlertaSeguridad('⚠️ Las herramientas de desarrollador están deshabilitadas');
+                }
+            } else {
+                devtoolsOpen = false;
+            }
+        }, 500);
+
+        // <CHANGE> Deshabilitar las herramientas de desarrollador usando console hijacking
+        const originalLog = console.log;
+        const originalWarn = console.warn;
+        const originalError = console.error;
+        const originalTable = console.table;
+
+        console.log = function() {};
+        console.warn = function() {};
+        console.error = function() {};
+        console.table = function() {};
+        console.debug = function() {};
+        console.info = function() {};
+        console.dir = function() {};
+        console.dirxml = function() {};
+
+        // Prevenir inspect element
+        if (typeof document !== 'undefined') {
+            try {
+                let el = new Image();
+                Object.defineProperty(el, 'id', {
+                    get() {
+                        throw new Error('DevTools abierto');
+                    }
+                });
+                console.log(el);
+            } catch (e) {}
+        }
+
+        // <CHANGE> Monitorear visibilidad de la página
+        document.addEventListener('visibilitychange', function() {
+            if (document.hidden) {
+                console.warn('La página está oculta');
+            }
+        });
+
+        // <CHANGE> Prevenir acceso a elementos internos
+        Object.defineProperty(document, 'elementFromPoint', {
+            value: function() {
+                mostrarAlertaSeguridad('⚠️ Acceso denegado');
+                return null;
+            }
+        });
+
+        function mostrarAlertaSeguridad(mensaje) {
+            // Mostrar alerta temporal
+            const alerta = document.createElement('div');
+            alerta.textContent = mensaje;
+            alerta.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: #f56565;
+                color: white;
+                padding: 15px 20px;
+                border-radius: 8px;
+                z-index: 10000;
+                font-weight: bold;
+                box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+                animation: slideIn 0.3s ease-out;
+            `;
+            document.body.appendChild(alerta);
+            setTimeout(() => alerta.remove(), 3000);
+        }
+
+        // LISTA DE ESTUDIANTES (datos originales)
+        const ESTUDIANTES = [
+            ["118880613", "BANEGA TORRES YANITZIA LOREANA"],
+            ["119820522", "CARMONA CASTRO YEIKEL ADRIAN"],
+            ["119010099", "CARRANZA SOTELA ISMAEL FELIPE"],
+            ["208630565", "ESPINOZA BONILLA DANIEL"],
+            ["155836380600", "FLORES JARQUIN OSWAL STIVEN"],
+            ["115020705", "HERNANDEZ MESEN YEUDIN ELIECER"],
+            ["115950958", "LEAL ROJAS ADRIAN ALCIDES"],
+            ["208380176", "LOPEZ CRUZ ANDREY JAVIER"],
+            ["C02519635", "MACIS . ISRAEL JOSE"],
+            ["155841479220", "MOLINA CRUZ LEONARDO FABIO"],
+            ["118620981", "MONTANARO ZUÑIGA ANDRES"],
+            ["208080035", "MORENO ZARATE EMILIO ANTONIO"],
+            ["206290909", "RODRIGUEZ ARIAS MELISSA"],
+            ["01092031012", "ROSTRAN CASTELLON BENITA DE LOS"],
+            ["401980506", "SALAZAR RAMIREZ JOSE EDUARDO"],
+            ["402470617", "SANCHEZ MEJIAS JOSHUA ALEJANDRO"],
+            ["208580519", "SOLANO JIMENEZ ALLISON FIORELLA"],
+            ["116450144", "SOLANO ROJAS EMMANUEL JESUS"],
+        ];
+
+        const HOSPITALES = [
+            "VidaSalud", "NovaCare", "BioSalud", "MediPlus",
+            "Clinica Horizonte", "Hospital Vida Plena",
+            "Hospital San Gabriel", "Centro Médico Integral"
+        ];
+
+        const CIUDADES = [
+            "San José", "Heredia", "Alajuela", "Cartago",
+            "Puntarenas", "Limón", "Guanacaste"
+        ];
+
+        const MONITOR_NOMBRES = [
+            "CardioPlus 3000", "VitalCare X", "LifeMonitor Pro",
+            "BioSense 5", "HeartWatch 2", "VitalTrack One"
+        ];
+
+        const MONITOR_FABRICANTES = [
+            "Philips", "GE Healthcare", "Siemens",
+            "Mindray", "Dräger", "Medtronic"
+        ];
+
+        const SENSORES = [
+            "sensor óptico", "sensor de presión",
+            "sensor térmico", "sensor eléctrico",
+            "sensor multiparámetro", "sensor capnógrafo"
+        ];
+
+        const BOMBA_NOMBRES = [
+            "InfuTech IV", "FlowMedic Pro", "MediPump X",
+            "InfusionCare 500", "DoseControl Plus", "InfuLine Smart"
+        ];
+
+        const BOMBA_FABRICANTES = [
+            "Baxter", "Medtronic", "B. Braun",
+            "Hospira", "Terumo", "Fresenius"
+        ];
+
+        const FLUJOS = [60, 70, 80, 90, 100, 120];
+
+        const DESF_NOMBRES = [
+            "HeartShock X", "ResQ One", "LifeSaver Pro",
+            "CardioRescue 200", "PureShock 3", "DefibMaster Z"
+        ];
+
+        const DESF_FABRICANTES = [
+            "Zoll", "Nihon Kohden", "Philips",
+            "Medtronic", "Mindray", "Siemens"
+        ];
+
+        const ENERGIAS = [150, 180, 200, 220, 250, 300];
+
+        const RUBRICA = `
+Rubros para evaluar
+
+Rubros para Evaluar                                          Puntos  Pts Obtenidos
+------------------------------------------------------------------------
+Estructura correcta de carpetas y archivos                    1
+Archivo base dispositivo.py correctamente ubicado             1
+Archivo principal main.py creado y funcional                  1
+Clase base DispositivoMedico correctamente implementada       1
+Constructor de la clase base implementado correctamente       1
+Métodos descripcion() y activar() definidos correctamente     2
+Herencia correctamente aplicada en las clases derivadas       3
+Clase MonitorSignosVitales correctamente creada               2
+Clase BombaInfusion correctamente creada                      2
+Clase Desfibrilador correctamente creada                      2
+Sobreescritura de métodos en cada clase derivada              3
+Creación de 6 instancias de objetos según tabla solicitada    6
+Parámetros correctamente asignados a las instancias           3
+Llamado correcto al método descripcion()                      3
+Llamado correcto al método activar()                          3
+Resultados mostrados correctamente en consola                 6
+Código ejecuta sin errores                                    2
+------------------------------------------------------------------------
+Total                                                         42
+`;
+
+        // Generador seudoaleatorio determinístico
+        class SeededRandom {
+            constructor(seed) {
+                this.seed = seed;
+            }
+
+            next() {
+                this.seed = (this.seed * 9301 + 49297) % 233280;
+                return this.seed / 233280;
+            }
+
+            choice(arr) {
+                return arr[Math.floor(this.next() * arr.length)];
+            }
+
+            shuffle(arr) {
+                for (let i = arr.length - 1; i > 0; i--) {
+                    const j = Math.floor(this.next() * (i + 1));
+                    [arr[i], arr[j]] = [arr[j], arr[i]];
+                }
+                return arr;
+            }
+        }
+
+        function construirTablaDispositivos(rnd) {
+            const monNombres = MONITOR_NOMBRES.slice();
+            const monFabs = MONITOR_FABRICANTES.slice();
+            const sensores = SENSORES.slice();
+            const bomNombres = BOMBA_NOMBRES.slice();
+            const bomFabs = BOMBA_FABRICANTES.slice();
+            const flujos = FLUJOS.slice();
+            const defNombres = DESF_NOMBRES.slice();
+            const defFabs = DESF_FABRICANTES.slice();
+            const energias = ENERGIAS.slice();
+
+            rnd.shuffle(monNombres);
+            rnd.shuffle(monFabs);
+            rnd.shuffle(sensores);
+            rnd.shuffle(bomNombres);
+            rnd.shuffle(bomFabs);
+            rnd.shuffle(flujos);
+            rnd.shuffle(defNombres);
+            rnd.shuffle(defFabs);
+            rnd.shuffle(energias);
+
+            let tabla = "Tipo                 Nombre                  Origen/Fabricante           Extra\n";
+            tabla += "─".repeat(100) + "\n";
+
+            tabla += `MonitorSignosVitales ${monNombres[0].padEnd(20)} ${monFabs[0].padEnd(25)} ${sensores[0]}\n`;
+            tabla += `MonitorSignosVitales ${monNombres[1].padEnd(20)} ${monFabs[1].padEnd(25)} ${sensores[1]}\n`;
+            tabla += `BombaInfusion        ${bomNombres[0].padEnd(20)} ${bomFabs[0].padEnd(25)} ${flujos[0]} ml/h\n`;
+            tabla += `BombaInfusion        ${bomNombres[1].padEnd(20)} ${bomFabs[1].padEnd(25)} ${flujos[1]} ml/h\n`;
+            tabla += `Desfibrilador        ${defNombres[0].padEnd(20)} ${defFabs[0].padEnd(25)} ${energias[0]} J\n`;
+            tabla += `Desfibrilador        ${defNombres[1].padEnd(20)} ${defFabs[1].padEnd(25)} ${energias[1]} J\n`;
+
+            return tabla;
+        }
+
+        function generarEnunciado(cedula, nombre, hospital, ciudad, tabla) {
+            const encabezado = `UNIVERSIDAD POLITÉCNICA INTERNACIONAL
+EXAMEN PARCIAL II - PROGRAMACIÓN I
+III CUATRIMESTRE 2025
+
+Estudiante: ${nombre}
+Identificación: ${cedula}
+
+Porcentaje del curso: 20%
+Valor de la prueba: 42 puntos
+Fecha de entrega: 26 de noviembre (subir a Moodle hasta el miércoles 26 antes de las 10:00 a.m.)
+
+INSTRUCCIONES GENERALES
+1. La prueba consta de 1 ejercicio de programación.
+2. Realice la prueba de acuerdo con las indicaciones del docente.
+3. Trabaje ordenadamente.
+4. Trabaje de manera individual y en el tiempo asignado.
+5. Para la entrega de esta prueba, debe comprimir la carpeta del proyecto
+   y subirla a la tarea en Moodle llamada: Examen Parcial II.
+
+───────────────────────────────────────────────────────────────────────────────
+
+Resolución de ejercicios. Valor 42 puntos.
+
+Instrucciones: Desarrolle el ejercicio propuesto utilizando las herramientas
+del entorno de desarrollo Visual Studio Code y el lenguaje de programación
+Python. El programa deberá cumplir con las especificaciones indicadas en el
+enunciado y será evaluado de acuerdo con la rúbrica presentada al final.
+
+El hospital ${hospital}, ubicado en ${ciudad}, reconocido por su innovación
+tecnológica, ha implementado un nuevo sistema digital para la gestión y
+monitoreo de dispositivos médicos inteligentes.
+
+El objetivo es estandarizar el control de distintos equipos —como monitores
+de signos vitales, bombas de infusión y desfibriladores—, permitiendo
+registrar sus características principales y simular su funcionamiento básico.
+
+El departamento de ingeniería biomédica ha solicitado el desarrollo de un
+programa en Python que permita crear y administrar diferentes tipos de
+dispositivos médicos, aplicando herencia y métodos sobreescritos, como parte
+del nuevo sistema de mantenimiento preventivo hospitalario.
+
+───────────────────────────────────────────────────────────────────────────────
+
+INDICACIONES TÉCNICAS DEL PROGRAMA
+
+1. Cree una carpeta llamada ExamenMedico_${cedula}.
+2. Dentro de esa carpeta, cree un directorio con el nombre mi_hospital.
+3. Cree un archivo llamado __init__.py dentro de mi_hospital (déjelo vacío).
+4. Cree un archivo llamado dispositivo.py dentro de la carpeta mi_hospital.
+   Este contendrá la clase base.
+
+5. En el archivo dispositivo.py:
+
+   5.1 Cree una clase base llamada DispositivoMedico.
+   5.2 Su constructor debe recibir los parámetros: nombre y fabricante.
+   5.3 Cree un método llamado activar() con una declaración nula (pass).
+   5.4 Cree otro método llamado descripcion() que devuelva una cadena
+       con el nombre y el fabricante.
+
+   5.5 Cree una clase derivada llamada MonitorSignosVitales, que herede
+       de DispositivoMedico.
+   5.6 El constructor debe incluir un nuevo parámetro tipo_sensor.
+   5.7 El método activar() debe retornar exactamente:
+       "El monitor de signos vitales ha iniciado la lectura con sensor {tipo_sensor}."
+   5.8 El método descripcion() debe retornar el nombre, el fabricante
+       y el tipo de sensor.
+
+   5.9 Cree otra clase derivada llamada BombaInfusion, que herede de
+       DispositivoMedico.
+   5.10 El constructor debe incluir un nuevo parámetro flujo_ml_hora.
+   5.11 El método activar() debe retornar exactamente:
+        "La bomba de infusión está suministrando medicamento a {flujo_ml_hora} ml/h."
+   5.12 El método descripcion() debe retornar el nombre, el fabricante
+        y el flujo configurado.
+
+   5.13 Cree otra clase derivada llamada Desfibrilador, que herede de
+        DispositivoMedico.
+   5.14 El constructor debe incluir un nuevo parámetro energia_julios.
+   5.15 El método activar() debe retornar exactamente:
+        "El desfibrilador está cargado y listo para aplicar {energia_julios} J de energía."
+   5.16 El método descripcion() debe retornar el nombre, el fabricante
+        y la energía configurada.
+
+6. Cree un archivo llamado main.py en la carpeta principal (fuera de mi_hospital).
+
+   6.1 Cree las siguientes instancias y envíe los parámetros solicitados
+       según la tabla personalizada de dispositivos:
+
+${tabla}
+
+   6.2 Para cada una de las 6 instancias, llame el método descripcion() y
+       muestre el resultado en la consola con print().
+   6.3 Para cada una de las 6 instancias, llame el método activar() y
+       muestre el resultado en la consola con print().
+
+RÚBRICA DE EVALUACIÓN
+
+${RUBRICA}`;
+            return encabezado;
+        }
+
+        function buscarExamen() {
+            const cedula = document.getElementById('cedula').value.trim();
+            const errorDiv = document.getElementById('error-mensaje');
+            
+            if (!cedula) {
+                errorDiv.innerHTML = '<div class="error">Por favor ingrese un número de identificación.</div>';
+                return;
+            }
+
+            const estudiante = ESTUDIANTES.find(e => e[0] === cedula);
+            
+            if (!estudiante) {
+                errorDiv.innerHTML = '<div class="error">El número de identificación no se encuentra registrado.</div>';
+                return;
+            }
+
+            cedulaActual = cedula;
+            nombreActual = estudiante[1];
+
+            // Actualizar watermark con la cédula
+            document.body.setAttribute('data-student', cedula);
+
+            const rnd = new SeededRandom(parseInt(cedula.replace(/\D/g, '')) || 12345);
+            const hospital = rnd.choice(HOSPITALES);
+            const ciudad = rnd.choice(CIUDADES);
+            const tabla = construirTablaDispositivos(rnd);
+            const enunciado = generarEnunciado(cedula, estudiante[1], hospital, ciudad, tabla);
+
+            document.getElementById('nombre-estudiante').textContent = estudiante[1];
+            document.getElementById('cedula-estudiante').textContent = cedula;
+            document.getElementById('contenido-examen').textContent = enunciado;
+
+            document.querySelector('.formulario-seccion').classList.remove('activo');
+            document.querySelector('.examen-seccion').classList.add('activo');
+        }
+
+        function volverAlInicio() {
+            document.getElementById('cedula').value = '';
+            document.getElementById('error-mensaje').innerHTML = '';
+            document.querySelector('.examen-seccion').classList.remove('activo');
+            document.querySelector('.formulario-seccion').classList.add('activo');
+            document.body.removeAttribute('data-student');
+        }
+
+        // Agregar estilos para animación
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes slideIn {
+                from {
+                    transform: translateX(400px);
+                    opacity: 0;
+                }
+                to {
+                    transform: translateX(0);
+                    opacity: 1;
+                }
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>
